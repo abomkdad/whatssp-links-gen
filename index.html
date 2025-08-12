@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>مولّد روابط واتساب</title>
+    <style>
+      :root {
+        --bg: #0b1020;
+        --card: #121830;
+        --muted: #8ea0b5;
+        --text: #eaf0ff;
+        --accent: #22c55e;
+        --accent-2: #10b981;
+        --danger: #ef4444;
+        --border: #1f2a44;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: radial-gradient(1200px 600px at 70% -10%, #1b2450 0%, #0b1020 60%), var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, "Noto Naskh Arabic UI", "Noto Color Emoji", Arial, sans-serif;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+      .wrap {
+        width: min(700px, 100%);
+      }
+      .card {
+        background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(0,0,0,0.06)), var(--card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+        padding: 22px;
+      }
+      h1 {
+        margin: 0 0 14px 0;
+        font-size: 22px;
+        letter-spacing: .2px;
+      }
+      p.sub {
+        margin: 0 0 18px 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      label { display:block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+
+      .row { display: grid; gap: 10px; }
+
+      .phone-row { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; }
+      .prefix {
+        background: #0f1530;
+        border: 1px solid var(--border);
+        color: #a5b4fc;
+        padding: 12px 14px;
+        border-radius: 12px;
+        font-weight: 600;
+        min-width: 64px;
+        text-align: center;
+      }
+
+      input[type="tel"], textarea, input[type="text"] {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: #0d132b;
+        color: var(--text);
+        outline: none;
+        transition: border-color .2s ease, box-shadow .2s ease;
+      }
+      input::placeholder, textarea::placeholder { color: #6b7da1; }
+      input:focus, textarea:focus { border-color: #4466ff; box-shadow: 0 0 0 3px rgba(68,102,255,.2); }
+
+      .btn {
+        border: none;
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform .06s ease, filter .2s ease, background .2s ease;
+        color: white;
+      }
+      .btn:active { transform: translateY(1px) scale(.995); }
+      .btn-primary { background: linear-gradient(180deg, var(--accent), var(--accent-2)); }
+      .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+      .btn-danger { background: var(--danger); }
+
+      .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+      .result { margin-top: 16px; border-top: 1px dashed var(--border); padding-top: 14px; }
+      .hidden { display: none; }
+
+      .link-box {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+        align-items: center;
+        background: #0d132b;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px 12px;
+        word-break: break-all;
+      }
+      .link-box a { color: #93c5fd; text-decoration: none; }
+      .link-box a:hover { text-decoration: underline; }
+
+      .hint { color: #9fb2cc; font-size: 12px; margin-top: 6px; }
+
+      .toast {
+        position: fixed; inset-inline-start: 50%; bottom: 22px; transform: translateX(-50%);
+        background: rgba(15, 23, 42, 0.9);
+        color: #eaf0ff;
+        padding: 10px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        opacity: 0; pointer-events: none;
+        transition: opacity .2s ease, transform .2s ease;
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
+
+      footer { margin-top: 14px; color: var(--muted); font-size: 12px; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="card">
+        <h1>مولّد روابط واتساب</h1>
+        <p class="sub">أدخل الرقم (يبدأ دائمًا بـ <b>972</b>) ونص الرسالة، ثم أنشئ الرابط وانسخه أو افتحه مباشرة.</p>
+
+        <form id="wa-form" onsubmit="event.preventDefault(); generateLink();">
+          <div class="row" style="margin-bottom:12px;">
+            <label for="phone">رقم الواتساب</label>
+            <div class="phone-row">
+              <span class="prefix">972</span>
+              <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="5XXXXXXXX أو 05XXXXXXXX" required />
+            </div>
+            <div class="hint">لا تكتب علامة <b>+</b>. إذا أدخلت رقمًا محليًا مثل <b>05…</b> سنحوّله تلقائيًا إلى <b>972…</b>.</div>
+          </div>
+
+          <div class="row" style="margin-bottom:12px;">
+            <label for="message">نصّ الرسالة</label>
+            <textarea id="message" rows="4" placeholder="اكتب الرسالة الجاهزة التي ستظهر للزبون…"></textarea>
+          </div>
+
+          <div class="actions" style="margin-bottom:8px;">
+            <button type="submit" id="generate" class="btn btn-primary">إنشاء الرابط</button>
+            <button type="button" id="reset" class="btn btn-ghost" title="مسح الحقول">تفريغ الحقول</button>
+          </div>
+        </form>
+
+        <div id="result" class="result hidden">
+          <div class="link-box">
+            <a id="link" href="#" target="_blank" rel="noopener noreferrer">—</a>
+            <div class="actions">
+              <button class="btn btn-ghost" id="copy-btn">نسخ</button>
+              <button class="btn btn-primary" id="open-btn">فتح واتساب</button>
+            </div>
+          </div>
+          <div class="hint">الرابط يستخدم صيغة <code>wa.me</code> القياسية ويعمل على الهاتف والكمبيوتر.</div>
+        </div>
+      </div>
+
+      <footer>تلميح: يمكن لصق رقم كامل مثل <b>9725XXXXXXXX</b> أو محلي <b>05XXXXXXXX</b> — سيتم تصحيحه تلقائيًا.</footer>
+    </div>
+
+    <script>
+      const phoneEl = document.getElementById('phone');
+      const msgEl = document.getElementById('message');
+      const linkEl = document.getElementById('link');
+      const resultEl = document.getElementById('result');
+
+      function showToast(text){
+        const t = document.createElement('div');
+        t.className = 'toast';
+        t.textContent = text;
+        document.body.appendChild(t);
+        requestAnimationFrame(()=> t.classList.add('show'));
+        setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=> t.remove(), 250); }, 2000);
+      }
+
+      function normalizePhone(raw){
+        // Keep digits only
+        let d = String(raw || '').replace(/\D/g, '');
+        // Remove leading 00 (international prefix sometimes pasted)
+        if (d.startsWith('00')) d = d.slice(2);
+        // If starts with 972, accept as is
+        if (d.startsWith('972')) return d;
+        // If starts with 0 (local), drop it
+        if (d.startsWith('0')) d = d.slice(1);
+        // Now if starts with 5 (mobile), prepend 972
+        if (d.startsWith('5')) return '972' + d;
+        // Fallback: if user typed just rest of number, still prefix 972
+        return d ? '972' + d : '';
+      }
+
+      function isValidIL(phone){
+        // Israeli mobiles: 9725XXXXXXXX (9 digits after 5)
+        const mobile = /^9725\d{8}$/;
+        // (Optional) landlines like 9722XXXXXXX etc.
+        const land = /^972[2-489]\d{7}$/;
+        return mobile.test(phone) || land.test(phone);
+      }
+
+      function buildLink(phone, message){
+        const text = encodeURIComponent(message || '');
+        return `https://wa.me/${phone}?text=${text}`;
+      }
+
+      function generateLink(){
+        const normalized = normalizePhone(phoneEl.value);
+        if (!normalized || !isValidIL(normalized)){
+          showToast('⚠️ تأكد من صحة الرقم. مثال صحيح: 9725XXXXXXXX');
+          return;
+        }
+        const href = buildLink(normalized, msgEl.value.trim());
+        linkEl.href = href;
+        linkEl.textContent = href;
+        resultEl.classList.remove('hidden');
+      }
+
+      function resetForm(){
+        phoneEl.value = '';
+        msgEl.value = '';
+        resultEl.classList.add('hidden');
+        linkEl.removeAttribute('href');
+        linkEl.textContent = '—';
+      }
+
+      document.getElementById('wa-form').addEventListener('submit', (e)=>{
+        e.preventDefault();
+        generateLink();
+      });
+
+      document.getElementById('generate').addEventListener('click', generateLink);
+      document.getElementById('reset').addEventListener('click', resetForm);
+
+      document.getElementById('copy-btn').addEventListener('click', async ()=>{
+        const href = linkEl.getAttribute('href');
+        if (!href){ showToast('أنشئ الرابط أولًا'); return; }
+        try {
+          await navigator.clipboard.writeText(href);
+          showToast('تم نسخ الرابط');
+        } catch (err){
+          showToast('تعذّر النسخ — انسخ يدويًا');
+        }
+      });
+
+      document.getElementById('open-btn').addEventListener('click', ()=>{
+        const href = linkEl.getAttribute('href');
+        if (!href){ showToast('أنشئ الرابط أولًا'); return; }
+        window.open(href, '_blank', 'noopener,noreferrer');
+      });
+
+      // Optional: live update preview as user types (without clicking)
+      [phoneEl, msgEl].forEach(el => el.addEventListener('input', ()=>{
+        const normalized = normalizePhone(phoneEl.value);
+        if (isValidIL(normalized)){
+          linkEl.href = buildLink(normalized, msgEl.value.trim());
+          linkEl.textContent = linkEl.href;
+          resultEl.classList.remove('hidden');
+        } else {
+          resultEl.classList.add('hidden');
+        }
+      }));
+    </script>
+  </body>
+</html>
